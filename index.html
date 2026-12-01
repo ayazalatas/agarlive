@@ -5,172 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AgarLive</title>
   <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #10131a; font-family: Arial, sans-serif; }
-    canvas { display: block; }
-    #menu {
-      position: fixed; inset: 0; display: grid; place-items: center;
-      background: rgba(12, 15, 22, .72); z-index: 10;
-    }
-    .card { width: min(350px, 90vw); padding: 28px; text-align: center; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
-    h1 { margin: 0 0 18px; color: #20a4f3; }
-    input { width: 100%; height: 46px; border: 2px solid #ddd; border-radius: 8px; padding: 0 12px; font-size: 16px; outline: none; }
-    input:focus { border-color: #20a4f3; }
-    button { width: 100%; height: 46px; margin-top: 12px; border: 0; border-radius: 8px; background: #20a4f3; color: white; font-size: 17px; font-weight: bold; cursor: pointer; }
-    #score { position: fixed; top: 12px; left: 12px; color: white; font-weight: bold; text-shadow: 0 1px 3px #000; }
+    :root { --bg:#080d25; --panel:#111a41cc; --line:#26365f; --cyan:#40e1ed; --blue:#4ba4ff; --gold:#ffbd3f; --text:#f7faff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; color:var(--text); font-family:Arial,"Segoe UI",sans-serif; background:radial-gradient(circle at 50% 30%,#17275a 0,#0a102e 48%,#060818 100%); }
+    body:before { content:""; position:fixed; inset:0; pointer-events:none; background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px); background-size:42px 42px; opacity:.25; }
+    #game { position:fixed; inset:0; width:100%; height:100%; }
+    #score { display:none; }
+    #menu { position:fixed; inset:0; z-index:10; padding:34px 3.2%; background:linear-gradient(150deg,#172354cc,#070918dd); }
+    .layout { max-width:1180px; height:100%; margin:auto; display:grid; grid-template-columns:318px 1fr 318px; gap:18px; }
+    .panel { background:linear-gradient(145deg,#121c48e8,#0c1334ec); border:1px solid #304272; border-radius:12px; box-shadow:0 12px 30px #02040d66,inset 0 1px #ffffff08; }
+    .left { display:flex; flex-direction:column; gap:12px; }
+    .leaderboard { height:62%; padding:14px 12px 10px; }
+    .leader-head { display:flex; justify-content:center; align-items:center; gap:8px; font-weight:800; color:#dbe3ff; margin-bottom:12px; }
+    .leader-head span { color:#9ec8ff; font-size:13px; }.leader-head b { color:#ffb937; }
+    .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:8px; }
+    .tab { padding:8px 3px; text-align:center; border-radius:7px; border:1px solid #31436d; background:#18254f; color:#8fa5d3; font-size:12px; font-weight:bold; }
+    .tab.active { background:linear-gradient(#7d4e20,#4a2e20); color:#ffe082; border-color:#70502d; }
+    .periods { display:grid; grid-template-columns:repeat(3,1fr); margin:8px 0; }
+    .period { text-align:center; padding:8px; border:1px solid #2b3a62; color:#aeb8dc; border-radius:7px; font-size:11px; }
+    .period.active { color:#ffc86b; background:#5b3a1e66; border-color:#80602e; }.rank { display:grid; grid-template-columns:30px 28px 1fr auto; align-items:center; height:38px; border-bottom:1px solid #27355577; font-size:12px; }
+    .rank:nth-child(odd) { background:#18265155; }.rank .num { width:20px;height:20px;margin:auto;border:1px solid #8ab0d8;border-radius:5px;display:grid;place-items:center;color:#aecaef; }
+    .rank .num.top { background:#f3b128;color:#32230a;border:0; }.avatar { width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,#55a0d1 10% 30%,#15284a 32%);border:1px solid #86a4bd; }.rank strong { font-size:11px; }.coins { color:#78aeda;font-size:10px; }
+    .social { padding:12px; }.social h3 { margin:0 0 10px;text-align:center;font-size:12px;color:#8393ba; }.telegram { height:56px;border:1px solid #314874;border-radius:8px;background:#18264fa8;display:flex;align-items:center;padding:8px 10px;gap:9px;font-size:11px;font-weight:bold; }.telegram-icon { width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#2385b7;color:white;font-size:18px; }.telegram small { display:block;margin-top:3px;color:#8da7d1;font-weight:normal; }.join { margin-left:auto;background:#4b9cdb;border:0;border-radius:6px;color:white;font-weight:bold;font-size:10px;padding:8px 10px; }
+    .center { position:relative; }.brand { height:84px;text-align:center;padding-top:5px; }.logo { font-family:"Arial Black",Impact,sans-serif;font-size:55px;letter-spacing:-5px;text-transform:lowercase;color:#8dffef;text-shadow:0 0 5px #61ffee,0 4px 0 #348b7d,0 0 18px #48b9a3; }.logo em { font-size:.48em;font-style:normal;letter-spacing:0;color:white;text-shadow:0 2px 8px #9cecff; }
+    .subtitle { position:absolute;left:61%;top:40px;font-size:11px;color:#d5dafa;line-height:1.35;width:130px;text-align:left; }
+    .play-area { display:flex;flex-direction:column;gap:10px; }.field { height:42px;border:1px solid #26365e;border-radius:8px;background:#080f2cd9;color:white;padding:0 14px;font-weight:bold;font-size:16px; }.row { display:grid;grid-template-columns:1fr 1fr;gap:8px; }.select { height:38px;border:1px solid #26365e;border-radius:8px;background:#070d28d9;color:white;padding:0 12px;font-size:12px;font-weight:bold; }
+    .play { height:58px;border:0;border-radius:9px;background:linear-gradient(90deg,#25dcc1,#39d5a1);color:white;font-size:20px;font-weight:900;box-shadow:0 0 24px #35dbaa55, inset 0 1px #ffffff55; }.sub-actions { display:grid;grid-template-columns:1fr 1fr;gap:8px;height:40px; }.sub-actions button { border:1px solid #26365e;border-radius:8px;background:#111941;color:#51b2ff;font-weight:bold; }
+    .upgrades { padding:12px; }.upgrades-head { display:flex;justify-content:space-between;align-items:center;color:#74b1ff;font-size:12px;font-weight:bold;margin-bottom:10px; }.upgrades-head button { border:0;border-radius:6px;background:#152d63;color:#66c0ff;padding:7px 9px;font-size:11px;font-weight:bold; }.upgrade-grid { display:grid;grid-template-columns:1fr 1fr;gap:8px; }.upgrade { min-height:78px;border:1px solid #31416a;border-radius:8px;background:linear-gradient(145deg,#182653,#111738);padding:9px;display:grid;grid-template-columns:28px 1fr;align-items:center;box-shadow:inset 0 1px #ffffff08; }.upgrade.gold { background:linear-gradient(145deg,#55401e,#242138);border-color:#7e6535; }.upgrade-icon { width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:#263a65;color:#d7e2ff;font-size:13px; }.upgrade b { font-size:11px;line-height:1.15; }.upgrade small { display:block;color:#8bb9dc;margin-top:4px; }.upgrade.pass { border:1px solid #4c668a;color:#7da0dc;padding:2px 4px;border-radius:3px;font-size:7px;float:right; }
+    .right { display:flex;flex-direction:column;gap:10px; }.profile { padding:12px;height:220px; }.profile-top { display:flex;align-items:center;gap:9px;margin-bottom:10px; }.spider { width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#ff8d8d 15%,#be2626 16% 38%,#12192b 40% 55%,#111);border:2px solid #d33a49; }.profile-name { font-weight:bold;font-size:12px; }.profile-name small { display:block;color:#55df92;margin-top:4px; }.gear { margin-left:auto;border:1px solid #35517d;border-radius:7px;background:#18294d;padding:7px;color:#9fc2e7; }.gold-line { height:34px;border:1px solid #31446d;border-radius:7px;background:#111938;display:flex;align-items:center;padding:7px;font-size:12px; }.gold-line b { margin-left:auto;color:#ffc45a; }.gold-btn { width:105px;margin-left:8px;border:0;border-radius:7px;background:linear-gradient(#ffc65a,#d78a1d);font-weight:bold;padding:9px 4px; }.profile-tabs { display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px; }.profile-tabs button { height:36px;border:1px solid #31436d;border-radius:7px;background:#17244e;color:#dbe4ff;font-size:11px;font-weight:bold; }
+    .magazine { height:220px;padding:12px; }.mag-head { display:flex;justify-content:space-between;align-items:center; }.mag-head b { color:#ffc94c;font-size:12px; }.mag-head button { border:0;border-radius:6px;background:#dba02f;color:#241900;font-weight:bold;font-size:10px;padding:8px; }.mag-note { margin:10px 0 7px;height:42px;border:1px solid #26365e;border-radius:7px;background:#10193b;color:#8297c4;text-align:center;font-size:11px;padding:8px; }.gold-shop { height:290px;padding:12px; }.shop-head { display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold; }.shop-head b { color:#78bbff; }.shop-head button { border:0;border-radius:7px;background:#2d2a20;color:#ffc53e;padding:7px;font-size:10px;font-weight:bold; }.shop-grid { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px; }.shop-item { height:82px;border:1px solid #31426a;border-radius:8px;background:linear-gradient(145deg,#182250,#111735);text-align:center;padding:11px 4px;position:relative;font-size:10px;font-weight:bold; }.shop-item.popular { border-color:#8c7035; }.shop-item b { display:block;margin-top:7px;color:#ffc34f;font-size:13px }.shop-item small { display:block;margin-top:5px;color:#aeb8d7}.badge { position:absolute;right:-5px;top:-7px;background:#e76243;border-radius:9px;color:white;padding:3px 6px;font-size:8px; }.shop-foot { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px; }.shop-foot button { height:34px;border:1px solid #31446a;border-radius:7px;background:#17244e;color:#ffca56;font-size:10px;font-weight:bold; }
+    @media(max-width:900px){body{overflow:auto}.layout{grid-template-columns:1fr;max-width:520px;height:auto;padding-bottom:20px}.left,.right{display:none}.center{padding-bottom:20px}.brand{height:110px}.logo{font-size:48px}#menu{overflow:auto}.right{display:none}}
   </style>
 </head>
 <body>
   <canvas id="game"></canvas>
-  <div id="score"></div>
   <div id="menu">
-    <div class="card">
-      <h1>AgarLive</h1>
-      <input id="name" maxlength="16" placeholder="Oyuncu adı" value="Oyuncu">
-      <button id="play">Oyna</button>
+    <div class="layout">
+      <aside class="left">
+        <section class="panel leaderboard">
+          <div class="leader-head"><span>🏆</span><b>TOP 20 SIRALAMA</b><span>🔥</span></div>
+          <div class="tabs"><div class="tab active">⚔️ FFA</div><div class="tab">♛ VIRUS</div><div class="tab">⚡ CRAZY</div></div>
+          <div class="periods"><div class="period active">Bugün</div><div class="period">Hafta</div><div class="period">Bu Ay</div></div>
+          <div id="ranks"></div>
+          <div class="telegram"><div class="telegram-icon">➤</div><div>Telegram Kanalı<small>@agarlivestore</small></div><button class="join">KATIL</button></div>
+        </section>
+      </aside>
+      <main class="center">
+        <div class="brand"><div class="logo">agar<em>.live</em></div><div class="subtitle">Türkçe Agar.io<br>PvP Sunucuları</div></div>
+        <div class="play-area">
+          <input class="field" id="name" value="Hate" maxlength="16">
+          <select class="select" id="mode"><option>CRAZY BOMB 3</option><option>FFA CLASSIC</option><option>VIRUS MODE</option></select>
+          <button class="play" id="play">▶ &nbsp;OYNA</button>
+          <div class="sub-actions"><button>● &nbsp;Oyun İzle (Spectate)</button><button>♧ &nbsp;Play Sibir.io</button></div>
+        </div>
+        <section class="panel upgrades"><div class="upgrades-head"><span>⚡ Oynanış Güçlendirmeleri</span><button>✦ Gold Mağazası</button></div><div class="upgrade-grid" id="upgrades"></div></section>
+      </main>
+      <aside class="right">
+        <section class="panel profile"><div class="profile-top"><div class="spider"></div><div class="profile-name">Hate<small>◉ Profile & İstatistikler</small></div><button class="gear">↪</button></div><div class="gold-line">◼️ <span style="margin-left:8px">Gold Bakiyesi!<br><small>0 Gold</small></span><button class="gold-btn">Gold Yükle</button></div><div class="profile-tabs"><button>▣ Özel Mesajlar</button><button>◉ Sohbet Odası</button></div></section>
+        <section class="panel magazine"><div class="mag-head"><b>✦ MAĞAZA & ÜRÜNLER</b><button>Mağazayı Aç ↗</button></div><div class="mag-note">Henüz aktif bir güçlendirme yok</div></section>
+        <section class="panel gold-shop"><div class="shop-head"><b>◼ GOLD MAĞAZASI</b><button>⌁ + Gold Yükle</button></div><div class="shop-grid"><div class="shop-item">500 gold<b>150 ₺</b></div><div class="shop-item popular"><span class="badge">POPÜLER</span>1.000 gold<b>300 ₺</b></div><div class="shop-item">1.500 gold<b>400 ₺</b></div><div class="shop-item popular"><span class="badge">VIP 1G</span>2.500 gold<b>600 ₺ <i style="color:#ff6975">-20%</i></b></div></div><div class="shop-foot"><button>✦ Gold Mağazası</button><button>▱ Stripe Güvenli Ödeme</button></div></section>
+      </aside>
     </div>
   </div>
-
 <script>
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-const menu = document.getElementById('menu');
-const scoreEl = document.getElementById('score');
-
-let width = innerWidth, height = innerHeight;
-const world = { w: 3000, h: 3000 };
-const mouse = { x: width / 2, y: height / 2 };
-let player = null;
-let running = false;
-let camera = { x: 0, y: 0 };
-
-const colors = ['#ef476f','#ffd166','#06d6a0','#118ab2','#9b5de5','#f15bb5','#ff9f1c'];
-const foods = [];
-const bots = [];
-
-function resize() {
-  width = canvas.width = innerWidth;
-  height = canvas.height = innerHeight;
-}
-addEventListener('resize', resize);
-resize();
-
-function randomFood() {
-  return { x: Math.random() * world.w, y: Math.random() * world.h, r: 5 + Math.random() * 3,
-           color: colors[Math.floor(Math.random() * colors.length)] };
-}
-
-for (let i = 0; i < 500; i++) foods.push(randomFood());
-
-function createBot(i) {
-  const r = 18 + Math.random() * 35;
-  return { x: Math.random() * world.w, y: Math.random() * world.h, r,
-           color: colors[i % colors.length], name: 'Bot ' + (i + 1), angle: Math.random() * Math.PI * 2 };
-}
-for (let i = 0; i < 20; i++) bots.push(createBot(i));
-
-function start() {
-  const name = document.getElementById('name').value.trim() || 'Oyuncu';
-  player = { x: world.w / 2, y: world.h / 2, r: 24, color: '#20a4f3', name };
-  menu.style.display = 'none';
-  running = true;
-}
-document.getElementById('play').onclick = start;
-
-canvas.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-canvas.addEventListener('touchmove', e => {
-  e.preventClient();
-  mouse.x = e.touches[0].clientX;
-  mouse.y = e.touches[0].clientY;
-}, { passive: false });
-
-function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
-
-function update() {
-  if (!running) return;
-
-  const dx = mouse.x - width / 2;
-  const dy = mouse.y - height / 2;
-  const d = Math.hypot(dx, dy);
-  if (d > 5) {
-    const speed = 5 * (24 / Math.max(player.r, 24));
-    player.x += dx / d * speed;
-    player.y += dy / d * speed;
-  }
-  player.x = Math.max(player.r, Math.min(world.w - player.r, player.x));
-  player.y = Math.max(player.r, Math.min(world.h - player.r, player.y));
-
-  for (let i = foods.length - 1; i >= 0; i--) {
-    if (distance(player, foods[i]) < player.r) {
-      player.r += 0.35;
-      foods[i] = randomFood();
-    }
-  }
-
-  bots.forEach(bot => {
-    bot.angle += (Math.random() - .5) * .15;
-    bot.x += Math.cos(bot.angle) * 1.2;
-    bot.y += Math.sin(bot.angle) * 1.2;
-    bot.x = Math.max(bot.r, Math.min(world.w - bot.r, bot.x));
-    bot.y = Math.max(bot.r, Math.min(world.h - bot.r, bot.y));
-  });
-
-  for (let i = bots.length - 1; i >= 0; i--) {
-    if (player.r > bots[i].r * 1.15 && distance(player, bots[i]) < player.r - bots[i].r * .25) {
-      player.r += bots[i].r * .15;
-      bots.splice(i, 1);
-      bots.push(createBot(i));
-    } else if (bots[i].r > player.r * 1.15 && distance(player, bots[i]) < bots[i].r - player.r * .25) {
-      player.r = 24;
-      player.x = world.w / 2;
-      player.y = world.h / 2;
-    }
-  }
-
-  camera.x = player.x - width / 2;
-  camera.y = player.y - height / 2;
-  scoreEl.textContent = 'Skor: ' + Math.floor(player.r * 10);
-}
-
-function drawCircle(item) {
-  ctx.beginPath();
-  ctx.arc(item.x - camera.x, item.y - camera.y, item.r, 0, Math.PI * 2);
-  ctx.fillStyle = item.color;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,.18)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  if (item.name) {
-    ctx.fillStyle = '#fff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = 'bold ' + Math.max(12, item.r * .5) + 'px Arial';
-    ctx.fillText(item.name, item.x - camera.x, item.y - camera.y);
-  }
-}
-
-function draw() {
-  ctx.fillStyle = '#dfe7ed';
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.strokeStyle = 'rgba(90,110,130,.12)';
-  ctx.lineWidth = 1;
-  const grid = 50;
-  const startX = -(camera.x % grid);
-  const startY = -(camera.y % grid);
-  ctx.beginPath();
-  for (let x = startX; x < width; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }
-  for (let y = startY; y < height; y += grid) { ctx.moveTo(0, y); ctx.lineTo(width, y); }
-  ctx.stroke();
-
-  foods.forEach(drawCircle);
-  bots.forEach(drawCircle);
-  if (player) drawCircle(player);
-}
-
-function loop() { update(); draw(); requestAnimationFrame(loop); }
-loop();
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),menu=document.getElementById('menu');let w,h,playing=false,player,mouse={x:0,y:0};const world={w:2600,h:2600};
+function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight}addEventListener('resize',resize);resize();
+const ranks=[['SELİN','582.679'],['xl','485.779'],['mom','410.681'],['911CT3RS','410.117'],['07','404.771'],['AVCI55','394.459'],['453453','389.790'],['deliihane','381.405'],['•Qc9','374.652']];
+document.getElementById('ranks').innerHTML=ranks.map((r,i)=>`<div class="rank"><span class="num ${i===0?'top':''}">${i+1}</span><span class="avatar"></span><strong>${r[0]}</strong><span class="coins">◉ ${r[1]}</span></div>`).join('');
+const ups=[['⚔','Başlangıç Kütlesi','(27500)','100 Gold / 30','gold'],['♜','Boğuş Kalkanı','(30 sn)','100 Gold / 30',''],['⚡','Antik Birleşme','(Instant Merge)','400 Gold / 1',''],['▦','Yeniler %50 Daha Fazla Skor','100 Gold / 30',''],['◩','Satın Al (400 Gold / 4 hiç)','4x','gold'],['▣','Satın Al (100 Gold / 30)','30x','']];
+document.getElementById('upgrades').innerHTML=ups.map(u=>`<div class="upgrade ${u[4]||''}"><div class="upgrade-icon">${u[0]}</div><div><b>${u[1]} ${u[2]?'<span class="pass">PASIF</span>':''}</b><small>${u[3]||u[2]}</small></div></div>`).join('');
+let foods=[];const colors=['#62d7ff','#ad82ff','#ff5e99','#57e5a5','#ffc45c'];for(let i=0;i<260;i++)foods.push({x:Math.random()*world.w,y:Math.random()*world.h,r:4+Math.random()*4,c:colors[i%colors.length]});
+const bots=[];for(let i=0;i<18;i++)bots.push({x:Math.random()*world.w,y:Math.random()*world.h,r:15+Math.random()*30,c:colors[i%colors.length],name:'Bot '+(i+1),a:Math.random()*6.28});
+document.getElementById('play').onclick=()=>{player={x:world.w/2,y:world.h/2,r:24,c:'#45c4ff',name:document.getElementById('name').value||'Oyuncu'};playing=true;menu.style.display='none'};
+canvas.onmousemove=e=>mouse={x:e.clientX,y:e.clientY};canvas.ontouchmove=e=>{mouse={x:e.touches[0].clientX,y:e.touches[0].clientY}};
+let cam={x:0,y:0};function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function update(){if(!playing)return;let dx=mouse.x-w/2,dy=mouse.y-h/2,d=Math.hypot(dx,dy);if(d>4){let s=5*(24/Math.max(player.r,24));player.x+=dx/d*s;player.y+=dy/d*s}player.x=Math.max(player.r,Math.min(world.w-player.r,player.x));player.y=Math.max(player.r,Math.min(world.h-player.r,player.y));for(let i=foods.length-1;i>=0;i--)if(dist(player,foods[i])<player.r){player.r+=.3;foods[i]={x:Math.random()*world.w,y:Math.random()*world.h,r:4+Math.random()*4,c:colors[i%colors.length]}}bots.forEach(b=>{b.a+=(Math.random()-.5)*.12;b.x+=Math.cos(b.a)*1.1;b.y+=Math.sin(b.a)*1.1;b.x=Math.max(b.r,Math.min(world.w-b.r,b.x));b.y=Math.max(b.r,Math.min(world.h-b.r,b.y))});cam={x:player.x-w/2,y:player.y-h/2}}
+function circle(o){ctx.beginPath();ctx.arc(o.x-cam.x,o.y-cam.y,o.r,0,Math.PI*2);ctx.fillStyle=o.c;ctx.fill();ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();if(o.name){ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(11,o.r*.5)+'px Arial';ctx.fillText(o.name,o.x-cam.x,o.y-cam.y)}}
+function draw(){ctx.fillStyle='#11172f';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#ffffff08';ctx.lineWidth=1;for(let x=-(cam.x%50);x<w;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=-(cam.y%50);y<h;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}foods.forEach(circle);bots.forEach(circle);if(player)circle(player)}
+function loop(){update();draw();requestAnimationFrame(loop)}loop();
 </script>
 </body>
 </html>
